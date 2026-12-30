@@ -136,3 +136,8 @@ Secrets such as JWT configuration, admin credentials, payment secrets, database 
 ## Recruiter review
 
 This project demonstrates commerce thinking beyond a landing page: catalog data, cart state, custom orders, checkout, payment boundaries, admin operations, product media, and failure-aware backend behavior.
+
+
+## Interface direction
+
+The UI direction combines responsive product design with glassmorphism surfaces, layered gradients, soft depth, and purposeful motion. 3D-inspired cards, hover elevation, clear visual hierarchy, and state-aware color help users understand the product without overwhelming the workflow. Any motion should remain responsive, keyboard-friendly, readable on small screens, and respectful of reduced-motion preferences.
