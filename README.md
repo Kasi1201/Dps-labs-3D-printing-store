@@ -118,3 +118,21 @@ To make local verification and testing simple without real API keys, the server 
 - You will be redirected to the secure login page. Login using `admin` / `admin123`.
 - After successful login, you'll see analytics updates, lists of recent checkouts, and custom print requests.
 - Use dropdown lists to transition order fulfillment status from `pending` -> `packed` -> `shipped` -> `delivered`, and search by mobile digits or order IDs.
+
+
+## Architecture and trust boundaries
+
+The store separates the public client, admin dashboard, and server API:
+
+```text
+Customer storefront → Express API → Database
+Admin dashboard    → Authenticated API routes
+AI assistant       → Server-side provider integration
+Payments           → Server-side order/signature verification
+```
+
+Secrets such as JWT configuration, admin credentials, payment secrets, database URLs, and AI provider keys belong in environment variables. The repository avoids shipping real credentials and rejects insecure missing authentication configuration.
+
+## Recruiter review
+
+This project demonstrates commerce thinking beyond a landing page: catalog data, cart state, custom orders, checkout, payment boundaries, admin operations, product media, and failure-aware backend behavior.
