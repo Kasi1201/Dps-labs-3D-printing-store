@@ -1,0 +1,23 @@
+# Netlify Configuration File
+# This file instructs Netlify on how to build and route your application.
+
+[build]
+  # Publish the client folder as the root of the storefront
+  publish = "client"
+  # During build, copy the admin dashboard folder inside the published client folder
+  # so that both the client storefront and admin dashboard (/admin) are served on the same domain.
+  command = "mkdir -p client/admin && cp -r admin/* client/admin/"
+
+[[redirects]]
+  # Redirect all frontend API calls to your live backend server (e.g. Render, Railway, Heroku)
+  # Replace 'https://your-backend-api-url.onrender.com' with your actual backend URL once deployed.
+  from = "/api/*"
+  to = "https://your-backend-api-url.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  # Catch-all route to serve index.html for any frontend routes that don't match static files
+  from = "/*"
+  to = "/index.html"
+  status = 200
