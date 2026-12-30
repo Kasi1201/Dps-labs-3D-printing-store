@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Success - DPS Labs</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf library for PDF download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="glass" id="navbar">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">DPS<span>Labs.</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#store">Store</a></li>
+        </ul>
+    </nav>
+
+    <div class="success-container">
+        <i class="fas fa-check-circle success-icon"></i>
+        <h1>Payment Successful!</h1>
+        <p style="color: var(--text-secondary); margin-top: 1rem;">Thank you for your purchase. Your premium 3D printed items are being processed.</p>
+        
+        <div class="invoice-box" id="invoice">
+            <div class="invoice-header">
+                <div>
+                    <h2 class="logo">DPS<span>Labs.</span></h2>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">Premium 3D Printed Realities</p>
+                </div>
+                <div style="text-align: right;">
+                    <h3>INVOICE</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);" id="inv-date">Date: </p>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);" id="inv-order-id">Order ID: </p>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);" id="inv-payment-id">Payment ID: </p>
+                </div>
+            </div>
+            
+            <div class="invoice-details">
+                <h4 style="margin-bottom: 0.5rem; color: var(--text-secondary);">Billed To:</h4>
+                <div id="inv-customer-name" style="font-weight: 600;"></div>
+                <div id="inv-customer-phone" style="font-size: 0.9rem; color: var(--text-secondary);"></div>
+                <div id="inv-customer-address" style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;"></div>
+            </div>
+            
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th style="text-align: right;">Price</th>
+                    </tr>
+                </thead>
+                <tbody id="inv-items">
+                    <!-- Injected via JS -->
+                </tbody>
+            </table>
+            
+            <div class="invoice-total" id="inv-total">Total: ₹0</div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+            <button class="btn" style="border: 1px solid var(--border-color); color: var(--text-primary);" onclick="downloadPDF()">
+                <i class="fas fa-download"></i> Download PDF
+            </button>
+            <button class="btn btn-outline-green" id="notify-admin-btn">
+                <i class="fab fa-whatsapp"></i> Send Order via WhatsApp
+            </button>
+        </div>
+        
+        <div style="margin-top: 3rem;">
+            <a href="index.html" style="color: var(--accent); text-decoration: none;">&larr; Return to Store</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const orderData = JSON.parse(localStorage.getItem('dps_last_order'));
+            
+            if(!orderData) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('inv-date').textContent = `Date: ${orderData.date}`;
+            document.getElementById('inv-order-id').textContent = `Order ID: ${orderData.orderId}`;
+            document.getElementById('inv-payment-id').textContent = `Payment ID: ${orderData.paymentId}`;
+            
+            document.getElementById('inv-customer-name').textContent = orderData.customer.name;
+            document.getElementById('inv-customer-phone').textContent = orderData.customer.phone;
+            document.getElementById('inv-customer-address').textContent = orderData.customer.address;
+            
+            const tbody = document.getElementById('inv-items');
+            orderData.items.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td style="text-align: right;">₹${item.price * item.quantity}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('inv-total').textContent = `Total: ₹${orderData.total}`;
+
+            // Admin Notification setup
+            const notifyBtn = document.getElementById('notify-admin-btn');
+            notifyBtn.onclick = () => {
+                let itemsList = orderData.items.map(i => `${i.quantity}x ${i.name}`).join('%0A');
+                let message = `*NEW ORDER ALERT* - DPS Labs%0A%0A`;
+                message += `*Order ID:* ${orderData.orderId}%0A`;
+                message += `*Customer:* ${orderData.customer.name}%0A`;
+                message += `*Phone:* ${orderData.customer.phone}%0A`;
+                message += `*Address:* ${orderData.customer.address.replace(/\n/g, ' ')}%0A%0A`;
+                message += `*Items:*%0A${itemsList}%0A%0A`;
+                message += `*Total Value:* ₹${orderData.total}`;
+
+                window.open(`https://wa.me/919390673193?text=${message}`, '_blank');
+            };
+
+            // Auto trigger after 2 seconds to ensure admin gets it
+            setTimeout(() => {
+                notifyBtn.click();
+            }, 2000);
+        });
+
+        function downloadPDF() {
+            const element = document.getElementById('invoice');
+            const opt = {
+                margin:       0.5,
+                filename:     'DPS_Labs_Invoice.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#1c1c1e' },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            
+            // To ensure text is visible in PDF since it's dark mode
+            const originalColor = element.style.color;
+            // Optionally force white background/black text for printing, 
+            // but preserving the dark aesthetic is cooler. html2canvas will grab styles as is.
+            
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
