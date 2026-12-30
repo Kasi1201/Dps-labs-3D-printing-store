@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom 3D Print Order - DPS Labs</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .custom-container {
+            max-width: 800px;
+            margin: 8rem auto 4rem;
+            padding: 0 5%;
+        }
+        .form-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 3rem;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--accent-cyan);
+            outline: none;
+        }
+        .form-group input[type="file"] {
+            padding: 0.75rem;
+            cursor: pointer;
+        }
+        .success-box {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+            background: var(--bg-card);
+            border: 1px solid var(--badge-green);
+            border-radius: 20px;
+        }
+        .success-icon {
+            font-size: 4rem;
+            color: var(--badge-green);
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+            .form-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav id="navbar">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">DPS<span>Labs.</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#store">Store</a></li>
+        </ul>
+        <div class="nav-actions">
+            <div class="cart-icon" onclick="window.location.href='cart.html'">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge" id="cart-count">0</span>
+            </div>
+            <a href="https://wa.me/919390673193" class="btn btn-white">Contact Us</a>
+        </div>
+    </nav>
+
+    <div class="custom-container">
+        <!-- Success State -->
+        <div class="success-box" id="success-state">
+            <i class="fas fa-check-circle success-icon"></i>
+            <h2 style="font-size: 2rem; margin-bottom: 1rem;">Request Submitted!</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem; line-height: 1.6;">
+                Thank you! Your custom 3D printing design idea has been submitted to the team. We will review your requirements and get back to you with a quotation.
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-outline-green" id="whatsapp-custom-btn">
+                    <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+                </button>
+                <a href="index.html" class="btn btn-white">Back to Shop</a>
+            </div>
+        </div>
+
+        <!-- Form State -->
+        <div class="form-card" id="form-state">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem; text-align: center;">Custom 3D Printing</h2>
+            <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2.5rem; font-size: 0.95rem;">
+                Have a 3D model, sketch, or a product idea? Let us bring it to life! Submit details below.
+            </p>
+            
+            <form id="custom-print-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Mobile Number *</label>
+                        <input type="tel" id="phone" required placeholder="9876543210" pattern="[0-9]{10}">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" required placeholder="john@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">Quantity Required</label>
+                        <input type="number" id="quantity" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="color">Color Preference</label>
+                        <input type="text" id="color" placeholder="e.g. Matte Black, Silk Gold, White">
+                    </div>
+                    <div class="form-group">
+                        <label for="budget">Budget Range (₹) *</label>
+                        <select id="budget" required>
+                            <option value="" disabled selected>Select Budget</option>
+                            <option value="Under ₹500">Under ₹500</option>
+                            <option value="₹500 - ₹1,500">₹500 - ₹1,500</option>
+                            <option value="₹1,500 - ₹5,000">₹1,500 - ₹5,000</option>
+                            <option value="₹5,000+">₹5,000+</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="size">Size Requirements (L x W x H in mm)</label>
+                        <input type="text" id="size" placeholder="e.g., 100x100x150 mm">
+                    </div>
+                    <div class="form-group">
+                        <label for="file">Reference Image / STL File</label>
+                        <input type="file" id="file" accept=".stl,.obj,.png,.jpg,.jpeg">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="idea">Product Idea & Specifications *</label>
+                        <textarea id="idea" rows="4" required placeholder="Describe your 3D printing project. Include details about its purpose, thickness, strength requirements, or design guidelines..."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="address">Delivery Address</label>
+                        <textarea id="address" rows="3" placeholder="Enter your full address with City, State, and Pincode"></textarea>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-white" style="width: 100%; padding: 1.2rem; margin-top: 1rem; justify-content: center; font-size: 1.1rem;">
+                    Submit Design Request <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="margin-top: 8rem;">
+        <div class="footer-bottom">
+            <p>&copy; 2026 DPS Labs. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('custom-print-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            submitBtn.disabled = true;
+
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+            const quantity = document.getElementById('quantity').value;
+            const colorPreference = document.getElementById('color').value;
+            const budgetRange = document.getElementById('budget').value;
+            const sizeRequirement = document.getElementById('size').value;
+            const productIdea = document.getElementById('idea').value;
+            const deliveryAddress = document.getElementById('address').value;
+
+            // Handle file upload converting to base64 string
+            let referenceImage = "";
+            const fileInput = document.getElementById('file');
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const toBase64 = f => new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(f);
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = error => reject(error);
+                });
+                try {
+                    referenceImage = await toBase64(file);
+                } catch(err) {
+                    console.error('File parsing error, sending metadata name instead.', err);
+                    referenceImage = `[File: ${file.name}, Size: ${file.size} bytes]`;
+                }
+            }
+
+            const payload = {
+                name, phone, email, quantity, colorPreference, budgetRange, sizeRequirement, productIdea, deliveryAddress, referenceImage
+            };
+
+            try {
+                const res = await fetch('/api/custom-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (res.ok) {
+                    document.getElementById('form-state').style.display = 'none';
+                    document.getElementById('success-state').style.display = 'block';
+
+                    // Set up WhatsApp button
+                    document.getElementById('whatsapp-custom-btn').onclick = () => {
+                        const message = `*CUSTOM 3D PRINTING REQUEST*%0A%0A` +
+                            `*Name:* ${name}%0A` +
+                            `*Phone:* ${phone}%0A` +
+                            `*Idea:* ${productIdea.substring(0, 150)}${productIdea.length > 150 ? '...' : ''}%0A` +
+                            `*Budget:* ${budgetRange}%0A` +
+                            `*Qty:* ${quantity}`;
+                        window.open(`https://wa.me/919390673193?text=${message}`, '_blank');
+                    };
+                } else {
+                    alert('Submission failed. Please check connection and try again.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Connection error occurred. Please try again.');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
