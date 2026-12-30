@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - DPS Labs</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Razorpay Checkout Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        .payment-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .payment-box {
+            background: var(--bg-card);
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid var(--accent-cyan);
+            max-width: 450px;
+            width: 90%;
+        }
+        .qr-code {
+            margin: 1.5rem auto;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        .utr-input {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: center;
+            letter-spacing: 2px;
+            font-size: 1.1rem;
+        }
+        .utr-input:focus {
+            border-color: var(--accent-cyan);
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav id="navbar">
+        <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">DPS<span>Labs.</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="cart.html">Cart</a></li>
+            <li><a href="custom-order.html">Custom Order</a></li>
+        </ul>
+    </nav>
+
+    <div class="checkout-container" style="max-width: 900px; margin: 8rem auto; padding: 0 5%; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+        <!-- Form Section -->
+        <div class="checkout-form">
+            <h2 style="margin-bottom: 2rem;">Shipping Details</h2>
+            <form id="checkout-form">
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="name" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Full Name</label>
+                    <input type="text" id="name" required placeholder="John Doe" style="width: 100%; padding: 1rem; background: var(--bg-main); border: 1px solid var(--border-color); color: white; border-radius: 8px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="email" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Email Address</label>
+                    <input type="email" id="email" required placeholder="john@example.com" style="width: 100%; padding: 1rem; background: var(--bg-main); border: 1px solid var(--border-color); color: white; border-radius: 8px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="phone" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Phone Number</label>
+                    <input type="tel" id="phone" required placeholder="9876543210" pattern="[0-9]{10}" style="width: 100%; padding: 1rem; background: var(--bg-main); border: 1px solid var(--border-color); color: white; border-radius: 8px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="address" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Delivery Address</label>
+                    <textarea id="address" rows="4" required placeholder="123 Street, City, State, Pincode" style="width: 100%; padding: 1rem; background: var(--bg-main); border: 1px solid var(--border-color); color: white; border-radius: 8px;"></textarea>
+                </div>
+            </form>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="checkout-summary" style="background: var(--bg-card); padding: 2.5rem; border-radius: 20px; border: 1px solid var(--border-color); height: fit-content;">
+            <h3 style="margin-bottom: 1.5rem;">Order Summary</h3>
+            <div id="order-items">
+                <!-- Injected via JS -->
+            </div>
+            <div style="border-top: 1px solid var(--border-color); margin-top: 1.5rem; padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="color: var(--text-secondary);">Total</h3>
+                <h2 id="checkout-total" style="color: var(--accent-cyan);">₹0</h2>
+            </div>
+            
+            <button class="btn btn-white" style="width: 100%; margin-top: 2rem; padding: 1.2rem; margin-bottom: 1rem;" id="pay-upi-btn">
+                <i class="fas fa-qrcode"></i> Pay via Direct UPI (Recommended)
+            </button>
+            
+            <button class="btn btn-outline-green" style="width: 100%; padding: 1.2rem;" id="pay-rzp-btn">
+                <i class="fas fa-lock"></i> Pay via Razorpay Gateway
+            </button>
+            <p style="text-align: center; color: var(--badge-red); font-size: 0.8rem; margin-top: 1rem;">Note: Razorpay requires Live API keys in code to work.</p>
+        </div>
+    </div>
+
+    <!-- Direct UPI Payment Modal -->
+    <div class="payment-modal" id="payment-modal">
+        <div class="payment-box">
+            <h3 style="margin-bottom: 0.5rem;">Direct UPI Payment</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">Scan with PhonePe, GPay, or Paytm</p>
+            
+            <div class="qr-code">
+                <img id="qr-img" src="" alt="UPI QR Code" width="200" height="200">
+            </div>
+            
+            <h2 style="color: var(--accent-cyan); margin-bottom: 0.5rem;" id="modal-amount">₹0</h2>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">UPI ID: <strong>9390673193@upi</strong></p>
+            
+            <div style="text-align: left; margin-bottom: 1.5rem;">
+                <label style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; display: block;">After payment, enter 12-digit UTR/Ref No to confirm:</label>
+                <input type="text" id="utr-input" class="utr-input" placeholder="e.g. 312345678901" maxlength="12">
+                <p id="utr-error" style="color: var(--badge-red); font-size: 0.8rem; display: none;">Please enter a valid 12-digit UTR number.</p>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; flex-direction: column;">
+                <button class="btn btn-white" id="confirm-payment-btn" style="width: 100%;">Confirm Payment</button>
+                <button class="btn" id="cancel-payment-btn" style="background: transparent; color: var(--text-secondary); border: none; cursor: pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let totalAmount = 0;
+        let customerData = {};
+
+        function renderCheckoutSummary() {
+            const orderItems = document.getElementById('order-items');
+            orderItems.innerHTML = '';
+            
+            if(!cart || cart.length === 0) {
+                window.location.href = 'cart.html';
+                return;
+            }
+            
+            cart.forEach(item => {
+                totalAmount += item.price * item.quantity;
+                const div = document.createElement('div');
+                div.style.display = 'flex';
+                div.style.justifyContent = 'space-between';
+                div.style.alignItems = 'center';
+                div.style.marginBottom = '1rem';
+                div.style.paddingBottom = '1rem';
+                div.style.borderBottom = '1px solid var(--border-color)';
+                
+                div.innerHTML = `
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <img src="${item.image}" alt="${item.name}" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover;">
+                        <div>
+                            <div style="font-size: 0.95rem; font-weight: 500;">${item.name}</div>
+                            <div style="color: var(--text-secondary); font-size: 0.85rem;">Qty: ${item.quantity}</div>
+                        </div>
+                    </div>
+                    <div style="font-weight: 600;">₹${item.price * item.quantity}</div>
+                `;
+                orderItems.appendChild(div);
+            });
+            
+            document.getElementById('checkout-total').textContent = `₹${totalAmount}`;
+        }
+
+        // Validate Form Helper
+        function getValidatedCustomer() {
+            const form = document.getElementById('checkout-form');
+            if(!form.checkValidity()) {
+                form.reportValidity();
+                return null;
+            }
+            return {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value
+            };
+        }
+
+        // --- METHOD 1: Direct UPI + UTR Confirmation ---
+        document.getElementById('pay-upi-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            customerData = getValidatedCustomer();
+            if(!customerData) return;
+
+            const upiId = "9390673193@upi";
+            const upiString = `upi://pay?pa=${upiId}&pn=DPS%20Labs&am=${totalAmount}&cu=INR`;
+            
+            document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiString)}`;
+            document.getElementById('modal-amount').textContent = `₹${totalAmount}`;
+            document.getElementById('utr-input').value = '';
+            document.getElementById('utr-error').style.display = 'none';
+            document.getElementById('payment-modal').style.display = 'flex';
+        });
+
+        document.getElementById('cancel-payment-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('payment-modal').style.display = 'none';
+        });
+
+        document.getElementById('confirm-payment-btn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            const utr = document.getElementById('utr-input').value.trim();
+            // Validate UTR (Standard UPI UTRs are exactly 12 digits)
+            if(utr.length !== 12 || isNaN(utr)) {
+                document.getElementById('utr-error').style.display = 'block';
+                return;
+            }
+            
+            document.getElementById('utr-error').style.display = 'none';
+            const btn = document.getElementById('confirm-payment-btn');
+            const originalText = btn.textContent;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            btn.disabled = true;
+            
+            try {
+                // Post order to database
+                const res = await fetch('/api/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: customerData.name,
+                        email: customerData.email,
+                        phone: customerData.phone,
+                        address: customerData.address,
+                        items: cart
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    alert(data.error || 'Failed to register order.');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
+
+                // Verify the direct UPI payment
+                const verifyRes = await fetch('/api/verify-payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        orderId: data.orderId,
+                        razorpayOrderId: data.razorpayOrderId,
+                        razorpayPaymentId: "UPI_UTR_" + utr,
+                        razorpaySignature: ""
+                    })
+                });
+
+                if (verifyRes.ok) {
+                    const orderDetails = {
+                        orderId: data.orderId,
+                        paymentId: "UPI_UTR_" + utr,
+                        customer: customerData,
+                        items: cart,
+                        total: totalAmount,
+                        date: new Date().toLocaleDateString()
+                    };
+                    
+                    localStorage.setItem('dps_last_order', JSON.stringify(orderDetails));
+                    localStorage.removeItem('dps_cart');
+                    cart = [];
+                    window.location.href = 'success.html';
+                } else {
+                    const verifyData = await verifyRes.json();
+                    alert(verifyData.error || 'Direct UPI verification failed.');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Connection error occurred.');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+
+        // --- METHOD 2: Razorpay Gateway ---
+        document.getElementById('pay-rzp-btn').addEventListener('click', async function(e) {
+            e.preventDefault();
+            customerData = getValidatedCustomer();
+            if(!customerData) return;
+
+            const rzpBtn = document.getElementById('pay-rzp-btn');
+            const originalText = rzpBtn.innerHTML;
+            rzpBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            rzpBtn.disabled = true;
+
+            try {
+                // Post order to database
+                const res = await fetch('/api/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: customerData.name,
+                        email: customerData.email,
+                        phone: customerData.phone,
+                        address: customerData.address,
+                        items: cart
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    alert(data.error || 'Failed to initialize payment.');
+                    rzpBtn.innerHTML = originalText;
+                    rzpBtn.disabled = false;
+                    return;
+                }
+
+                // Launch official Razorpay popups
+                const options = {
+                    "key": data.key,
+                    "amount": data.amount * 100, // paise
+                    "currency": "INR",
+                    "name": "DPS Labs",
+                    "description": "Payment for 3D Printed Products",
+                    "image": "images/moon_lamp.png",
+                    "order_id": data.razorpayOrderId,
+                    "handler": async function (response) {
+                        rzpBtn.innerHTML = '<i class="fas fa-check-circle"></i> Verifying...';
+
+                        try {
+                            const verifyRes = await fetch('/api/verify-payment', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    orderId: data.orderId,
+                                    razorpayOrderId: response.razorpay_order_id || data.razorpayOrderId,
+                                    razorpayPaymentId: response.razorpay_payment_id || `mock_pay_${Date.now()}`,
+                                    razorpaySignature: response.razorpay_signature || ""
+                                })
+                            });
+
+                            const verifyData = await verifyRes.json();
+                            if (verifyRes.ok) {
+                                const orderDetails = {
+                                    orderId: data.orderId,
+                                    paymentId: response.razorpay_payment_id || verifyData.order.razorpayPaymentId,
+                                    customer: customerData,
+                                    items: cart,
+                                    total: totalAmount,
+                                    date: new Date().toLocaleDateString()
+                                };
+                                
+                                localStorage.setItem('dps_last_order', JSON.stringify(orderDetails));
+                                localStorage.removeItem('dps_cart');
+                                cart = [];
+                                window.location.href = 'success.html';
+                            } else {
+                                alert(verifyData.error || 'Payment signature verification failed.');
+                            }
+                        } catch (err) {
+                            console.error(err);
+                            alert('Payment verification connection failed.');
+                        } finally {
+                            rzpBtn.innerHTML = originalText;
+                            rzpBtn.disabled = false;
+                        }
+                    },
+                    "prefill": {
+                        "name": customerData.name,
+                        "email": customerData.email,
+                        "contact": customerData.phone
+                    },
+                    "theme": {
+                        "color": "#00e5ff"
+                    },
+                    "modal": {
+                        "ondismiss": function() {
+                            rzpBtn.innerHTML = originalText;
+                            rzpBtn.disabled = false;
+                        }
+                    }
+                };
+
+                // Fallback simulation for local mockup verification
+                if (data.key === 'rzp_test_placeholder' || data.razorpayOrderId.startsWith('mock_order_')) {
+                    const confirmMock = confirm("Razorpay is running in Mock Sandbox Mode.\nWould you like to simulate a successful payment?");
+                    if (confirmMock) {
+                        options.handler({
+                            razorpay_payment_id: `mock_pay_${Math.floor(100000 + Math.random() * 900000)}`,
+                            razorpay_order_id: data.razorpayOrderId,
+                            razorpay_signature: ""
+                        });
+                    } else {
+                        rzpBtn.innerHTML = originalText;
+                        rzpBtn.disabled = false;
+                    }
+                    return;
+                }
+
+                const rzp1 = new Razorpay(options);
+                rzp1.open();
+
+            } catch (err) {
+                console.error(err);
+                alert('Razorpay Checkout failed to initialize.');
+                rzpBtn.innerHTML = originalText;
+                rzpBtn.disabled = false;
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', renderCheckoutSummary);
+    </script>
+</body>
+</html>
